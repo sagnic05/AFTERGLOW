@@ -1,0 +1,37 @@
+/* Only transform and opacity are animated. */
+.stage.playing .flow{inset:-30%;animation:drift var(--dur,28s) ease-in-out infinite alternate}
+.stage.playing.radial .flow{animation-name:breathe}
+.stage.playing .liquid i{animation:float calc(var(--dur,28s) * .7) ease-in-out infinite alternate}
+.stage.playing .liquid i+i{animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate(-8%,-6%) rotate(-5deg)}to{transform:translate(8%,6%) rotate(5deg)}}
+@keyframes breathe{from{transform:scale(.9) translate(-5%,3%)}to{transform:scale(1.15) translate(5%,-3%)}}
+@keyframes float{to{transform:translate(45%,25%) scale(1.3)}}
+
+.ambient i{animation:float 36s ease-in-out infinite alternate}
+.mini button{transition:background-color .6s}
+.btn,.chip,.card,.rail button,.handle{transition:transform .2s,background-color .25s,color .25s}
+.btn:hover,.chip:hover,.card:hover{transform:translateY(-2px)}
+.handle:hover{transform:scale(1.15)}
+.view{animation:rise .45s ease both}
+.toast{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+#intro{transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+#intro.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#intro .line{animation:line 1.1s .15s cubic-bezier(.7,0,.2,1) both,fade .6s 2.5s forwards}
+#intro .beam{animation:sweep 1.7s .7s cubic-bezier(.6,0,.3,1) both}
+#intro .identity img{animation:bloom 1s 2s cubic-bezier(.2,.7,.2,1) both}
+#intro .word{animation:word 1.3s 2.15s cubic-bezier(.2,.7,.2,1) both}
+#intro .tag{animation:rise .8s 2.7s ease both}
+@keyframes line{from{opacity:0;transform:scaleX(0)}}
+@keyframes fade{to{opacity:0}}
+@keyframes word{from{opacity:0;transform:scale(1.18);filter:blur(10px)}}
+@keyframes bloom{from{opacity:0;transform:scale(.6)}}
+@keyframes sweep{to{transform:translateX(150vw) skewX(-18deg)}}
+
+body.idle *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stage.playing .flow{inset:0}}
+
+body.low-motion *,body.low-motion *::before,body.low-motion *::after{animation:none!important;transition:none!important}
+body.low-motion .stage .flow{inset:0!important}
+@media (prefers-reduced-motion:reduce){*::before,*::after{animation:none!important;transition:none!important}}

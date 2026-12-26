@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERGLOW — Cinematic Color Studio</title>
+<meta name="description" content="Generate, edit and export color palettes and cinematic gradients.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div id="intro" hidden role="dialog" aria-label="AFTERGLOW intro">
+  <canvas id="introCanvas" aria-hidden="true"></canvas>
+  <div class="line" aria-hidden="true"></div>
+  <div class="beam" aria-hidden="true"></div>
+  <div class="identity">
+    <img src="assets/logo.svg" alt="" width="84" height="84">
+    <p class="word">AFTERGLOW</p>
+    <p class="tag">Cinematic Color Design Studio</p>
+  </div>
+  <button id="skip" class="btn">Skip intro</button>
+</div>
+
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="#studio"><img src="assets/logo.svg" alt="" width="30" height="30"><b>AFTERGLOW</b></a>
+    <div id="mini" class="mini" aria-label="Current palette (click a color to copy)"></div>
+    <div class="top-actions">
+      <button class="btn primary" data-act="generate">Generate</button>
+      <button class="btn" data-act="save">Save</button>
+      <button class="btn" id="cmdOpen" title="Command palette (Ctrl+K)">⌘ Search <kbd>Ctrl K</kbd></button>
+      <button class="btn icon" data-act="theme" aria-label="Toggle light or dark theme">◐</button>
+      <button class="btn icon" data-act="help" aria-label="Keyboard shortcuts">?</button>
+    </div>
+  </header>
+
+  <div class="side">
+    <nav class="rail" aria-label="Workspaces"></nav>
+    <div class="side-foot">
+      <button class="btn" id="collapse" aria-label="Collapse sidebar">⟨</button>
+      <button class="btn" id="lowMotion" aria-pressed="false">Low motion</button>
+      <button class="btn" id="replay">Replay intro</button>
+    </div>
+  </div>
+
+  <main>
+    <section id="v-studio" class="view">
+      <div id="stage" class="stage hero-stage">
+        <div class="flow"></div>
+        <div class="fx a" aria-hidden="true"></div><div class="fx b" aria-hidden="true"></div><div class="fx c" aria-hidden="true"></div>
+        <div class="liquid" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="sheen" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+        <div class="stage-title" aria-hidden="true"><small>Now grading</small><b id="stageName">Cinematic</b></div>
+        <div id="stageTrack" class="track on-stage" aria-label="Gradient color stops"></div>
+        <button class="btn stage-exit" data-act="fullscreen">Exit fullscreen</button>
+      </div>
+      <div id="modes" class="modes" role="group" aria-label="Preview mode"></div>
+      <div class="bar">
+        <button class="btn primary" data-act="play"></button>
+        <label>Speed <input type="range" min="1" max="10" data-grad="speed"><output data-out="speed"></output></label>
+        <label>Light <input type="range" min="0" max="100" data-stage="light"><output></output></label>
+        <label>Grain <input type="range" min="0" max="100" data-stage="grain"><output></output></label>
+        <label>Direction <input type="range" min="0" max="360" data-grad="angle"><output data-out="angle"></output></label>
+        <label>Type <select data-grad="type"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
+        <span class="bar-end">
+          <button class="btn" id="randomStage">Randomize</button>
+          <button class="btn" id="resetStage">Reset</button>
+          <button class="btn" data-act="fullscreen">Fullscreen</button>
+        </span>
+      </div>
+      <div class="row head"><h3>Palette</h3><button class="btn" data-act="addColor">Add color</button></div>
+      <div id="swatches" class="swatches"></div>
+      <p class="hint">Press <kbd>Space</kbd> to generate. Locked colors stay. Drag ⠿ to reorder. Click a value to copy it.</p>
+    </section>
+
+    <section id="v-harmony" class="view">
+      <h2>Harmony instrument</h2>
+      <div class="cols">
+        <div class="glass pad center">
+          <div class="wheel-wrap"><div class="wheel-disc"></div><svg id="wheel" viewBox="-110 -110 220 220" role="group" aria-label="Color wheel. Drag a handle, or focus it and use arrow keys."></svg></div>
+          <label class="slide">Hue <input type="range" id="hue" min="0" max="359"><output></output></label>
+          <label class="slide">Saturation <input type="range" id="sat" min="0" max="100"><output></output></label>
+          <label class="slide">Lightness <input type="range" id="light" min="10" max="90"><output></output></label>
+          <label class="slide">Base <input type="color" id="base"></label>
+        </div>
+        <div class="glass pad">
+          <div id="rules" class="chips" role="group" aria-label="Harmony rule"></div>
+          <p id="ruleInfo" class="muted"></p>
+          <div id="harmonyOut" class="hstrip"></div>
+          <p class="muted">Lock a harmony color to keep it while you adjust the others.</p>
+          <label class="check"><input type="checkbox" id="liveHarmony"> Update the palette in real time</label>
+          <button class="btn primary" id="applyHarmony">Apply to palette</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-presets" class="view">
+      <h2>Preset library</h2>
+      <div class="row"><input type="search" id="presetSearch" placeholder="Search presets, categories or hex" aria-label="Search presets"><span id="presetCount" class="muted"></span></div>
+      <div id="cats" class="chips" role="group" aria-label="Category filter"></div>
+      <div id="presets" class="grid"></div>
+    </section>
+
+    <section id="v-preview" class="view">
+      <h2>Live design preview</h2>
+      <div id="pvTabs" class="chips" role="group" aria-label="Preview type"></div>
+      <div id="pv" class="pv glass"></div>
+    </section>
+
+    <section id="v-gradient" class="view">
+      <h2>Gradient workshop</h2>
+      <div class="cols">
+        <div>
+          <div class="stage small glass" id="workStage"><div class="flow"></div></div>
+          <div id="workTrack" class="track" aria-label="Gradient color stops"></div>
+          <p class="hint">Drag a handle, or focus it and use the arrow keys. Double-click the track to add a stop.</p>
+        </div>
+        <div class="glass pad">
+          <div class="row">
+            <label>Mode <select data-grad="type"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
+            <label>Angle <input type="range" min="0" max="360" data-grad="angle"><output data-out="angle"></output></label>
+          </div>
+          <label class="check"><input type="checkbox" data-grad="animate"> Animated mode</label>
+          <label class="check"><input type="checkbox" id="link"> Follow the palette</label>
+          <div id="stops"></div>
+          <button class="btn" id="addStop">Add stop</button>
+          <pre id="css" tabindex="0"></pre>
+          <button class="btn primary" data-act="copyCss">Copy CSS</button>
+        </div>
+      </div>
+      <div class="timeline glass pad">
+        <div class="row head"><h3>Timeline</h3><output id="tlTime"></output></div>
+        <div class="row">
+          <button class="btn primary" id="tlPlay">Play timeline</button>
+          <button class="btn" id="tlReset">Reset</button>
+          <button class="btn" id="tlAdd">Add keyframe</button>
+          <button class="btn" id="tlDel">Delete keyframe</button>
+          <label class="check"><input type="checkbox" id="tlLoop"> Loop</label>
+          <label>Duration <input type="number" id="tlDur" min="1" max="60" step="0.5"> s</label>
+          <label>Easing <select id="tlEase"></select></label>
+        </div>
+        <div id="tlBar" class="tl-bar"><i id="tlHead"></i></div>
+        <input type="range" id="tlScrub" min="0" max="1000" value="0" aria-label="Scrub timeline">
+        <fieldset class="kf"><legend id="kfTitle"></legend>
+          <label>Time <input type="number" id="kfTime" min="0" max="100" step="1"> %</label>
+          <label>Angle <input type="number" id="kfAngle" min="0" max="360"> °</label>
+          <div id="kfStops"></div>
+        </fieldset>
+        <div class="row"><button class="btn" id="tlCss">Copy animation CSS</button><button class="btn" id="tlExit">Show static gradient</button></div>
+      </div>
+      <div class="row head"><h3>Saved gradients</h3><button class="btn" id="saveGrad">Save this gradient</button></div>
+      <div id="gradList" class="grid"></div>
+    </section>
+
+    <section id="v-access" class="view">
+      <h2>Accessibility checker</h2>
+      <div class="cols">
+        <div class="glass pad">
+          <div class="row"><label>Text <input type="color" id="fg"></label><label>Background <input type="color" id="bg"></label><button class="btn" id="swap">Swap</button></div>
+          <p class="muted">Palette for text</p><div id="fgChips" class="strip"></div>
+          <p class="muted">Palette for background</p><div id="bgChips" class="strip"></div>
+          <p class="ratio"><span id="ratio"></span></p>
+          <div id="badges" class="chips"></div>
+        </div>
+        <div>
+          <div id="sample" class="sample"><h3>Light after sunset</h3><p>Body text at 16px. Good contrast keeps every word readable on dim screens and in bright rooms.</p><small>Small caption text, 13px.</small></div>
+          <div class="glass pad"><h3>Accessible alternatives</h3><div id="fixes"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-collection" class="view">
+      <h2>Your collection</h2>
+      <div class="row">
+        <input type="search" id="search" placeholder="Search by name or hex" aria-label="Search collection">
+        <button class="btn primary" data-act="save">Save current</button>
+        <button class="btn" id="exportAll">Export JSON</button>
+        <button class="btn" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <div id="collection" class="grid"></div>
+      <div class="row head"><h3>Recent projects</h3><button class="btn" id="saveProject">Save studio as project</button></div>
+      <p class="muted">A project keeps the palette, gradient, timeline, stage and lighting together. The newest 12 are kept.</p>
+      <div id="projects" class="grid"></div>
+      <div class="row head"><h3>Data</h3></div>
+      <div class="row"><button class="btn" id="backup">Export full backup</button><button class="btn danger" id="resetData">Reset all data</button></div>
+    </section>
+
+    <section id="v-export" class="view">
+      <h2>Export center</h2>
+      <div class="cols">
+        <div class="glass pad">
+          <h3>Image</h3>
+          <div class="row"><label>Source <select id="exSource"><option value="gradient">Gradient</option><option value="palette">Palette swatches</option><option value="lighting">Lighting scene</option></select></label></div>
+          <div class="row"><label>Width <input type="number" id="exW" value="1920" min="16" max="8000"></label><label>Height <input type="number" id="exH" value="1080" min="16" max="8000"></label></div>
+          <div class="row"><label>Filename <input type="text" id="exName" value="afterglow" maxlength="60"></label></div>
+          <div id="exPreview" class="ex-preview" aria-label="Export preview"></div>
+          <div class="row"><button class="btn primary" id="exPng">Download PNG</button><button class="btn" id="exSvg">Download SVG</button><button class="btn" data-act="copyCss">Copy gradient CSS</button></div>
+          <p id="exStatus" class="muted" role="status"></p>
+        </div>
+        <div class="glass pad">
+          <h3>Values and code</h3>
+          <div class="stack">
+            <button class="btn" data-exp="hex">Copy HEX values</button>
+            <button class="btn" data-exp="rgb">Copy RGB values</button>
+            <button class="btn" data-exp="vars">Copy CSS variables</button>
+            <button class="btn" data-exp="gradient">Download CSS gradient</button>
+            <button class="btn" data-exp="svg">Download palette SVG</button>
+            <button class="btn" data-exp="png">Download palette PNG</button>
+            <button class="btn" data-exp="json">Download palette JSON</button>
+          </div>
+          <pre id="expOut" tabindex="0"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-lighting" class="view">
+      <h2>Lighting simulator</h2>
+      <div id="lightPresets" class="chips" role="group" aria-label="Lighting preset"></div>
+      <div class="light-cols">
+        <div><div id="lightStage" class="light-stage"></div><p class="hint">Drag the K (key) and F (fill) markers, or focus one and use arrow keys.</p></div>
+        <div class="panel">
+          <label class="slide">Key color <input type="color" data-light="primary"></label>
+          <label class="slide">Fill color <input type="color" data-light="secondary"></label>
+          <label class="slide">Ambient <input type="color" data-light="ambient"></label>
+          <label class="slide">Direction <input type="range" data-light="direction" min="0" max="359"><output></output></label>
+          <label class="slide">Intensity <input type="range" data-light="intensity" min="0" max="100"><output></output></label>
+          <label class="slide">Softness <input type="range" data-light="softness" min="0" max="100"><output></output></label>
+          <label class="slide">Glow <input type="range" data-light="glow" min="0" max="100"><output></output></label>
+          <label class="slide">Atmosphere <input type="range" data-light="haze" min="0" max="100"><output></output></label>
+          <label class="slide">Subject <select data-light="subject"><option value="sphere">Sphere</option><option value="bust">Portrait bust</option><option value="columns">Columns</option></select></label>
+          <button class="btn" id="lightToPalette">Use these colors as palette</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-extract" class="view">
+      <h2>Image to palette</h2>
+      <p class="muted">Your image is processed in this browser and is never uploaded.</p>
+      <div class="cols">
+        <div>
+          <label id="drop" class="drop" tabindex="0"><input type="file" id="imgFile" accept="image/*" hidden><span id="dropText">Drop an image here, or click to choose one</span><img id="imgPreview" alt="Uploaded image preview" hidden></label>
+          <div class="row"><label>Colors <input type="range" id="kRange" min="3" max="10" value="5"><output id="kOut">5</output></label><button class="btn" id="regen" disabled>Regenerate</button><button class="btn" id="imgClear" disabled>Clear image</button></div>
+          <p id="exMsg" class="muted" role="status"></p>
+        </div>
+        <div>
+          <div id="share" class="share" aria-hidden="true"></div>
+          <div id="extracted"></div>
+          <div class="row"><button class="btn primary" id="useExtract" disabled>Use in studio</button><button class="btn" id="saveExtract" disabled>Save palette</button><button class="btn" id="exportExtract" disabled>Export JSON</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-compare" class="view">
+      <h2>Palette comparison</h2>
+      <div class="row"><label>A <select id="cmpA"></select></label><button class="btn" id="cmpSwap">⇄ Swap</button><label>B <select id="cmpB"></select></label></div>
+      <div id="cmpStats" class="cols"></div>
+      <div id="envs" class="chips" role="group" aria-label="Sample interface"></div>
+      <div id="cmpViews" class="cols"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="help" class="glass pad">
+  <h3>Keyboard shortcuts</h3>
+  <dl>
+    <dt><kbd>Space</kbd></dt><dd>Generate palette</dd>
+    <dt><kbd>1</kbd>–<kbd>0</kbd>, <kbd>C</kbd></dt><dd>Switch workspace</dd>
+    <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Command palette</dd>
+    <dt><kbd>S</kbd></dt><dd>Save palette</dd>
+    <dt><kbd>P</kbd></dt><dd>Play or pause</dd>
+    <dt><kbd>F</kbd></dt><dd>Fullscreen preview</dd>
+    <dt><kbd>T</kbd></dt><dd>Theme</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close</dd>
+  </dl>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+<dialog id="info" class="glass pad" aria-label="Color information"><div id="infoChip" class="info-chip"></div><dl id="infoList"></dl><form method="dialog"><button class="btn">Close</button></form></dialog>
+<dialog id="cmd" class="glass" aria-label="Command palette"><input id="cmdInput" type="text" placeholder="Search workspaces, actions and presets" aria-label="Command" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdList"><div id="cmdList" role="listbox"></div></dialog>
+<dialog id="presetView" class="glass pad" aria-label="Preset preview"><div id="presetBig" class="preset-big"></div><h3 id="presetTitle"></h3><p id="presetMeta" class="muted"></p><div class="row"><button class="btn primary" id="presetApply">Apply preset</button><form method="dialog"><button class="btn">Close</button></form></div></dialog>
+<dialog id="confirm" class="glass pad" aria-label="Confirm reset"><h3>Reset all AFTERGLOW data?</h3><p class="muted">Saved palettes, gradients, projects, favorites and preferences on this browser will be erased. This cannot be undone.</p><div class="row"><button class="btn" id="confirmBackup">Download backup first</button><button class="btn danger" id="confirmReset">Erase everything</button><form method="dialog"><button class="btn" autofocus>Cancel</button></form></div></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/colors.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/gradients.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/harmony.js"></script>
+<script src="js/library.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/lighting.js"></script>
+<script src="js/export-panel.js"></script>
+<script src="js/extract.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/data.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>
